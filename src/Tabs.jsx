@@ -12,6 +12,7 @@ function Tabs() {
   const [tabsArray, setTabsArray] = useState(initialTabsArray)
   const [toggleState, setToggleState] = useState(0)
   const [nextKey, setNextKey] = useState(4)
+  const [draggedCard, setDraggedCard] = useState(null)
 
   function toggleHandler(index) {
     setToggleState(index)
@@ -36,12 +37,82 @@ function Tabs() {
     }
   }
 
+  function handleCardClick(tabKey, cardKey) {
+    console.log(`Card clicked - Tab: ${tabKey}, Card: ${cardKey}`)
+    // You can add custom click behavior here
+  }
+
+  function handleDragStart(e, tabKey, card) {
+    console.log('Drag started:', { tabKey, card })
+    setDraggedCard({ tabKey, card })
+    e.dataTransfer.effectAllowed = 'move'
+  }
+
+  function handleDragOver(e) {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
+  }
+
+  function handleDrop(e, targetTabKey) {
+    e.preventDefault()
+    e.stopPropagation()
+    
+    console.log('Drop event triggered on tab:', targetTabKey)
+    console.log('Dragged card state:', draggedCard)
+    
+    if (!draggedCard) {
+      console.log('No dragged card found')
+      return
+    }
+
+    const { tabKey: sourceTabKey, card } = draggedCard
+
+    console.log('Moving card from tab', sourceTabKey, 'to tab', targetTabKey)
+
+    // Don't do anything if dropping in the same tab
+    if (sourceTabKey === targetTabKey) {
+      console.log('Dropped on same tab, no action needed')
+      setDraggedCard(null)
+      return
+    }
+
+    // Create a copy of the tabs array
+    const updatedTabs = tabsArray.map(tab => {
+      if (tab.key === sourceTabKey) {
+        // Remove card from source tab
+        console.log('Removing card from source tab:', tab.key)
+        return {
+          ...tab,
+          tabContentArray: tab.tabContentArray.filter(c => c.cardKey !== card.cardKey)
+        }
+      } else if (tab.key === targetTabKey) {
+        // Add card to target tab
+        console.log('Adding card to target tab:', tab.key)
+        return {
+          ...tab,
+          tabContentArray: [...tab.tabContentArray, card]
+        }
+      }
+      return tab
+    })
+
+    console.log('Updated tabs:', updatedTabs)
+    setTabsArray(updatedTabs)
+    setDraggedCard(null)
+  }
+
   return (
     <div className='container'>
       
       <div className='bloc-tabs'>
         {tabsArray.map(tab => (
-          <div key={tab.key} className={toggleState === tab.key ? 'tabs active-tab':'tabs'} onClick={() => toggleHandler(tab.key)}>
+          <div 
+            key={tab.key} 
+            className={toggleState === tab.key ? 'tabs active-tab':'tabs'} 
+            onClick={() => toggleHandler(tab.key)}
+            onDragOver={handleDragOver}
+            onDrop={(e) => handleDrop(e, tab.key)}
+          >
             <span className="tab-title">{tab.tabTitle}</span>
             <span className="close-btn" onClick={(e) => removeTabHandler(e, tab.key)}>×</span>
           </div>
@@ -51,15 +122,26 @@ function Tabs() {
       
       <div className='content-tabs'>
         {tabsArray.map(content => (
-          <div key={content.key} className={toggleState === content.key ? 'content active-content':'content invisible-content'}>
+          <div 
+            key={content.key} 
+            className={toggleState === content.key ? 'content active-content':'content invisible-content'}
+            onDragOver={handleDragOver}
+            onDrop={(e) => handleDrop(e, content.key)}
+          >
             <h2>{content.tabTitle}</h2>
             <hr />
 
             {content.tabContentArray.map(contenido => (
-              <>
+              <div 
+                key={contenido.cardKey}
+                className="draggable-card"
+                draggable="true"
+                onDragStart={(e) => handleDragStart(e, content.key, contenido)}
+                onClick={() => handleCardClick(content.key, contenido.cardKey)}
+              >
                 <p>Card {contenido.cardKey}</p>
-                <p key={contenido.cardKey}> {contenido.data} </p>
-              </>
+                <p>{contenido.data}</p>
+              </div>
             ))}
           </div>
         ))}

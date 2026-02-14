@@ -2,7 +2,7 @@
   width: 800px;
   height: 500px;
   left: 100px;
-  border: 1px solid black; 
+  border: 1px solid black;
 }
 .tabs {
   display: inline-flex;
@@ -13,6 +13,7 @@
   cursor: pointer;
   padding: 5px 8px;
   box-sizing: border-box;
+  transition: all 0.2s ease;
 }
 
 .tab-title {
@@ -43,4 +44,31 @@
 
 .invisible-content {
   display: none;
+}
+
+.draggable-card {
+  padding: 10px;
+  margin: 10px 0;
+  background-color: #f0f0f0;
+  border: 2px solid #ccc;
+  border-radius: 5px;
+  cursor: move;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.draggable-card:hover {
+  background-color: #e0e0e0;
+  border-color: #999;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.draggable-card:active {
+  cursor: grabbing;
+  opacity: 0.5;
+}
+
+.draggable-card p {
+  margin: 5px 0;
 }
