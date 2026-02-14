@@ -13,6 +13,7 @@ function Tabs() {
   const [toggleState, setToggleState] = useState(0)
   const [nextKey, setNextKey] = useState(4)
   const [draggedCard, setDraggedCard] = useState(null)
+  const [draggedTab, setDraggedTab] = useState(null)
 
   function toggleHandler(index) {
     setToggleState(index)
@@ -51,6 +52,34 @@ function Tabs() {
   function handleDragOver(e) {
     e.preventDefault()
     e.dataTransfer.dropEffect = 'move'
+  }
+
+  function handleTabDragStart(e, tabKey, index) {
+    setDraggedTab({ tabKey, index })
+    e.dataTransfer.effectAllowed = 'move'
+    try { e.dataTransfer.setData('text/plain', '') } catch (err) {}
+  }
+
+  function handleTabDrop(e, targetIndex) {
+    e.preventDefault()
+    e.stopPropagation()
+
+    if (!draggedTab) {
+      setDraggedTab(null)
+      return
+    }
+
+    const sourceIndex = draggedTab.index
+    if (sourceIndex === targetIndex) {
+      setDraggedTab(null)
+      return
+    }
+
+    const newTabs = [...tabsArray]
+    const [moved] = newTabs.splice(sourceIndex, 1)
+    newTabs.splice(targetIndex, 0, moved)
+    setTabsArray(newTabs)
+    setDraggedTab(null)
   }
 
   function handleDrop(e, targetTabKey) {
@@ -105,13 +134,15 @@ function Tabs() {
     <div className='container'>
       
       <div className='bloc-tabs'>
-        {tabsArray.map(tab => (
+        {tabsArray.map((tab, index) => (
           <div 
             key={tab.key} 
             className={toggleState === tab.key ? 'tabs active-tab':'tabs'} 
             onClick={() => toggleHandler(tab.key)}
             onDragOver={handleDragOver}
-            onDrop={(e) => handleDrop(e, tab.key)}
+            onDrop={(e) => { if (draggedCard) handleDrop(e, tab.key); else if (draggedTab) handleTabDrop(e, index); }}
+            draggable="true"
+            onDragStart={(e) => handleTabDragStart(e, tab.key, index)}
           >
             <span className="tab-title">{tab.tabTitle}</span>
             <span className="close-btn" onClick={(e) => removeTabHandler(e, tab.key)}>×</span>
