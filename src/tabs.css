@@ -5,10 +5,30 @@
   border: 1px solid black; 
 }
 .tabs {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
   width: 100px;
   border: 1px solid black;
   cursor: pointer;
+  padding: 5px 8px;
+  box-sizing: border-box;
+}
+
+.tab-title {
+  flex: 1;
+}
+
+.close-btn {
+  margin-left: 8px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #666;
+  transition: color 0.2s;
+}
+
+.close-btn:hover {
+  color: #ff0000;
 }
 
 .active-tab {
